@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мэргэн алгоритм</title>
+<meta name="claude:search" content="Мэргэн алгоритм бол тушаалын дарааллаар Мэргэн хэмээх баатрыг хөдөлгөж од цуглуулдаг монгол хэл дээрх программчлалын оньсого тоглоом. Тоглогч урагш алх, эргэ, for ба while давталт, функц, нөхцөл, рекурс ашиглан 16 түвшин давна; программ нь псевдо код ба Си хэлний код болж зэрэг харагдана. Нүүр хуудас, түвшний газрын зураг, тоглох талбар, багшид зориулсан тайлбартай. Хар хөх ба улбар шар өнгөтэй, утсанд тохирсон. Lightbot төрлийн coding puzzle, алгоритм сурах тоглоом.">
+<meta name="description" content="Мэргэн алгоритм: тушаал эгнүүлж од цуглуулан алгоритм, псевдо код, Си хэлийг тоглоомоор сурна.">
+<meta name="theme-color" content="#16325c">
+<style>
+:root{--bg:#f3f5fa;--card:#fff;--ink:#16233a;--mut:#5d6b82;--navy:#16325c;--navy2:#24508f;--acc:#f2a541;--line:#d5dcea;--ok:#2e8b57;--bad:#c0392b;--cell:#e6ecf7;--seen:#cfdcf3;--rock:#55617a;--onnavy:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1524;--card:#17223a;--ink:#e8eefa;--mut:#9fb0cc;--navy:#a9c8ff;--navy2:#7ea6ea;--line:#2b3a59;--cell:#212f4c;--seen:#2f4470;--rock:#080d18;--onnavy:#0d1524}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:15px;line-height:1.42}
+.wrap{max-width:540px;margin:0 auto;padding:0 12px 36px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+h2{font-size:16px;margin:0 0 6px;color:var(--navy)}
+.view{display:none}.view.on{display:block}
+.k{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--acc);font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{background:linear-gradient(135deg,#0b2340,#1d4378);color:#fff;position:sticky;top:0;z-index:4}
+.bar .in{max-width:540px;margin:0 auto;padding:9px 12px;display:flex;align-items:center;gap:10px}
+.bar .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;background:none;border:0;color:#fff;padding:0;flex:1;text-align:left}
+.bar .logo svg{width:30px;height:30px}
+.bar .tot{font-weight:700;color:#f2a541;white-space:nowrap}
+.bar .hm{border:1px solid rgba(255,255,255,.35);background:none;color:#fff;border-radius:8px;padding:5px 10px;font-size:13px;font-weight:700}
+</style>
+<div class="bar"><div class="in">
+  <button class="logo" id="bLogo"><svg viewBox="0 0 40 40"><rect x="5" y="7" width="30" height="28" rx="10" fill="#f2a541"/><path d="M5 17 Q8 4 20 5 Q32 4 35 17 Q27 11 20 13 Q13 11 5 17Z" fill="#0b2340"/><circle cx="14.5" cy="21" r="2.4" fill="#0b2340"/><circle cx="25.5" cy="21" r="2.4" fill="#0b2340"/><path d="M14 27.5 Q20 32 26 27.5" stroke="#0b2340" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>Мэргэн алгоритм</button>
+  <span class="tot" id="tot">★ 0</span>
+  <button class="hm" id="bHome">Түвшин</button>
+</div></div>
+
+<div class="wrap">
+
+<!-- ================= НҮҮР ================= -->
+<div class="view on" id="vHome">
+<style>
+.hero1{background:linear-gradient(135deg,#0b2340,#1d4378);color:#fff;border-radius:16px;padding:18px 16px;margin-top:12px;position:relative;overflow:hidden}
+.hero1::before,.hero1::after{content:"★";position:absolute;color:#f2a541;opacity:.5;animation:tw 2.4s infinite}
+.hero1::before{right:26px;top:14px;font-size:26px}.hero1::after{right:74px;top:52px;font-size:15px;animation-delay:.9s}
+@keyframes tw{50%{opacity:.15;transform:scale(.8)}}
+.hero1 h1{margin:0 0 4px;font-size:25px;line-height:1.15}
+.hero1 p{margin:0 0 12px;opacity:.9;max-width:280px}
+.hero1 .go{background:#f2a541;color:#0b2340;border:0;border-radius:11px;padding:11px 20px;font-weight:800;font-size:16px}
+.hero1 .sl{position:absolute;right:14px;bottom:10px;font-size:12px;letter-spacing:1px;opacity:.75}
+.prog{height:9px;background:var(--cell);border-radius:6px;overflow:hidden;margin-top:6px}
+.prog i{display:block;height:100%;background:var(--acc);border-radius:6px;width:0}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.how div{background:var(--cell);border-radius:10px;padding:8px;font-size:12.5px;color:var(--mut)}
+.how b{display:block;color:var(--navy);font-size:19px}
+.grp{margin-top:10px}
+.grp .gh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.grp .gh span{font-size:12px;color:var(--mut);text-align:right}
+.lvs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:8px}
+.lvs button{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 6px;text-align:left;line-height:1.2}
+.lvs button b{display:block;font-size:17px;color:var(--navy)}
+.lvs button span{display:block;font-size:11.5px;color:var(--mut);min-height:28px}
+.lvs button i{font-style:normal;color:var(--acc);font-size:13px;letter-spacing:1px}
+.lvs button.done{border-color:var(--acc)}
+table.tt{width:100%;border-collapse:collapse;font-size:13px}
+table.tt td,table.tt th{border-bottom:1px solid var(--line);padding:5px 4px;text-align:left;vertical-align:top}
+table.tt code,.card code{font-family:ui-monospace,Consolas,monospace;font-size:12px}
+details summary{cursor:pointer;font-weight:700;color:var(--navy)}
+.foot{text-align:center;color:var(--mut);font-size:12px;margin-top:16px}
+</style>
+<div class="hero1">
+  <h1>Мэргэн алгоритм</h1>
+  <p>Тушаалаа эгнүүлж Мэргэнийг од руу хүргэ. Тоглох зуураа алгоритм, псевдо код, Си хэлийг сурна.</p>
+  <button class="go" id="bPlay">▶ Тоглох</button>
+  <div class="sl">Сур. Бүтээ.</div>
+</div>
+<div class="card"><div class="gh" style="display:flex;justify-content:space-between"><b id="pgT">Ахиц</b><span id="pgN" style="color:var(--mut)"></span></div><div class="prog"><i id="pgB"></i></div></div>
+<div class="card"><h2>Хэрхэн тоглох вэ</h2>
+  <div class="how"><div><b>1</b>Доорх тушаалуудаас дарж программаа эгнүүлнэ.</div><div><b>2</b>«Ажиллуул» эсвэл «Алхам» дарж гүйцэтгэлийг ажиглана.</div><div><b>3</b>Бүх одыг цуглуулбал давна. Цөөн тушаалаар бодвол 3 од.</div></div>
+</div>
+<div id="groups"></div>
+<div class="card"><details><summary>Багш, суралцагчдад: юу сурах вэ</summary>
+  <table class="tt" style="margin-top:8px"><tr><th>Түвшин</th><th>Ойлголт</th><th>Си хэлэнд</th></tr>
+  <tr><td>1–3</td><td>Дараалал: тушаалыг эрэмбээр гүйцэтгэх</td><td><code>urag(); zuun();</code></td></tr>
+  <tr><td>4–6</td><td>Тоолуурт давталт</td><td><code>for (i = 0; i &lt; n; i++)</code></td></tr>
+  <tr><td>7–9</td><td>Функц: давтагдах хэсгийг нэрлэж дуудах</td><td><code>void F(void)</code></td></tr>
+  <tr><td>10–11</td><td>Нөхцөлт давталт: зорилгод хүртэл давтах</td><td><code>while (!od_duussan())</code></td></tr>
+  <tr><td>12–14</td><td>Нөхцөл шалгах, салаалах</td><td><code>if (khaalttai())</code></td></tr>
+  <tr><td>15</td><td>Рекурс: функц өөрийгөө дуудах</td><td><code>F();</code> функц дотроо</td></tr>
+  <tr><td>16</td><td>Бүгдийг хослуулах</td><td></td></tr></table>
+  <p style="font-size:13px;color:var(--mut)">Эгнүүлсэн тушаалууд нь псевдо код ба Си хэлний код болж талбарын доор харагдана. <code>urag()</code>, <code>zuun()</code>, <code>baruun()</code>, <code>khaalttai()</code>, <code>od_duussan()</code> функцүүд <code>zam.h</code> толгой файлд тодорхойлогдсон. <span id="zamL">Файлыг татаж, Си кодоо Dev-C++ дээр жинхэнээр нь ажиллуулж болно: <a href="zam.h" download>zam.h татах</a>. Кодынхоо эхэнд <code>#define TUVSHIN 7</code> гэж түвшний дугаараа бичнэ.</span></p>
+  <p style="font-size:13px;color:var(--mut)">Ахиц зөвхөн энэ төхөөрөмж дээр хадгалагдана.</p>
+</details></div>
+<div class="foot">«Программчлалын үндэс: Flowgorithm ба Си хэл» сурах бичгийн дагалдах тоглоом · Т.Пагамдулам</div>
+</div>
+
+<!-- ================= ТОГЛОХ ================= -->
+<div class="view" id="vPlay">
+<style>
+.goal{display:flex;gap:10px;align-items:flex-start}
+.goal .tx{flex:1}
+.goal h2{margin:2px 0 3px}
+.goal p{margin:0;color:var(--mut);font-size:14px}
+.goal .nav{display:flex;flex-direction:column;gap:6px}
+.goal .nav button{border:1px solid var(--line);background:var(--card);border-radius:8px;width:36px;height:32px;font-weight:700}
+.goal .nav button:disabled{opacity:.3}
+.tip{margin-top:8px;font-size:13px;background:var(--cell);border-radius:8px;padding:7px 9px;display:none}
+.tipb{border:0;background:none;color:var(--navy2);font-weight:700;padding:4px 0 0;font-size:13px}
+</style>
+<div class="card"><div class="goal"><div class="tx"><div class="k" id="gk"></div><h2 id="gt"></h2><p id="gh"></p><button class="tipb" id="bTip">Санамж харах</button><div class="tip" id="tip"></div></div>
+  <div class="nav"><button id="bPrev" aria-label="Өмнөх түвшин">‹</button><button id="bNext" aria-label="Дараагийн түвшин">›</button></div></div></div>
+
+<style>
+.boardbox{display:flex;justify-content:center}
+.board{position:relative;display:grid;gap:3px;touch-action:manipulation}
+.cell{background:var(--cell);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:calc(var(--s)*.58);color:var(--acc);transition:background .25s}
+.cell.seen{background:var(--seen)}
+.cell.rock{background:var(--rock);box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}
+.cell .st{animation:tw 2s infinite}
+.cell.got .st{animation:pop .35s forwards}
+@keyframes pop{to{transform:scale(2.2);opacity:0}}
+.hero{position:absolute;left:0;top:0;width:var(--s);height:var(--s);transition:transform .28s ease;pointer-events:none}
+.hero svg{width:100%;height:100%}
+.hero svg g{transform-origin:20px 20px;transition:transform .28s ease}
+.hero.bump{animation:bump .3s}
+@keyframes bump{30%{margin-left:6px}60%{margin-left:-6px}}
+.stat{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:9px;font-size:12px;color:var(--mut)}
+.stat span{background:var(--cell);border-radius:20px;padding:2px 9px}
+.stat b{color:var(--ink)}
+.msg{min-height:22px;text-align:center;font-weight:700;margin-top:7px}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+</style>
+<div class="card">
+  <div class="boardbox"><div class="board" id="board"></div></div>
+  <div class="stat" id="stat"></div>
+  <div class="msg" id="msg" role="status"></div>
+</div>
+
+<style>
+.row{border:2px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px}
+.row.act{border-color:var(--acc)}
+.row .t{font-size:12px;font-weight:700;color:var(--mut);display:flex;justify-content:space-between;margin-bottom:6px}
+.slots{display:flex;flex-wrap:wrap;gap:7px;min-height:44px}
+.cmd{position:relative;width:44px;height:44px;border-radius:10px;border:0;background:var(--navy);color:var(--onnavy);font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.cmd.c-P{background:var(--acc);color:#16233a}
+.cmd.c-I,.cmd.c-J{background:#7a4fb5;color:#fff;font-size:15px}
+.cmd .n{position:absolute;right:-6px;top:-7px;background:var(--bad);color:#fff;font-size:11px;border-radius:9px;padding:0 5px;line-height:18px}
+.cmd.sel{outline:3px solid var(--acc);outline-offset:2px}
+.cmd.run{outline:3px solid var(--ok);outline-offset:2px;transform:scale(1.08)}
+.empty{width:44px;height:44px;border-radius:10px;border:2px dashed var(--line)}
+.pal{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.pal button{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px 6px;min-width:66px;flex:1;font-size:11px;color:var(--mut)}
+.pal button:active{background:var(--cell)}
+.pal button .cmd{pointer-events:none}
+.ctl{display:flex;flex-wrap:wrap;gap:7px}
+.ctl button{flex:1;min-width:76px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 4px;font-weight:700;font-size:14px}
+.ctl .go{background:var(--ok);border-color:var(--ok);color:#fff;flex:1.6}
+.ctl button:disabled{opacity:.4}
+.edit{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px;font-size:13px;color:var(--mut);min-height:38px}
+.edit button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 9px;font-weight:700}
+.edit button.on{background:var(--acc);color:#16233a;border-color:var(--acc)}
+.edit b{color:var(--ink);min-width:26px;text-align:center}
+</style>
+<div class="card">
+  <div class="row act" id="rowM"><div class="t"><span>Үндсэн программ</span><span id="cntM"></span></div><div class="slots" id="slM"></div></div>
+  <div class="row" id="rowF"><div class="t"><span>Функц F</span><span id="cntF"></span></div><div class="slots" id="slF"></div></div>
+  <div class="edit" id="edit"></div>
+  <div class="pal" id="pal"></div>
+  <div class="ctl">
+    <button class="go" id="bRun">▶ Ажиллуул</button>
+    <button id="bStep">Алхам</button>
+    <button id="bReset">↺ Буцаах</button>
+    <button id="bSpeed">Хурд 1×</button>
+    <button id="bClear">Цэвэрлэх</button>
+  </div>
+</div>
+
+<style>
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.tabs button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px;font-weight:700;color:var(--mut)}
+.tabs button.on{background:var(--navy);color:var(--onnavy);border-color:var(--navy)}
+pre.code{margin:0;font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace;font-size:12.5px;line-height:1.55;white-space:pre-wrap;min-height:60px}
+pre.code span.l{display:block;padding:0 6px;border-radius:5px;min-height:1.55em}
+pre.code span.l.run{background:var(--acc);color:#16233a}
+.note{font-size:12px;color:var(--mut);margin-top:8px}
+</style>
+<div class="card">
+  <div class="tabs"><button id="tP" class="on">Псевдо код</button><button id="tC">Си хэлний код</button></div>
+  <pre class="code" id="code"></pre>
+  <div class="note">Таны эгнүүлсэн тушаалууд бол алгоритм. Түүнийг үгээр бичвэл псевдо код, Си хэлээр бичвэл программ болно.</div>
+</div>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(10,16,28,.6);display:none;align-items:center;justify-content:center;padding:20px;z-index:6;overflow:hidden}
+.ov.show{display:flex}
+.ov .box{background:var(--card);border-radius:18px;padding:22px;max-width:340px;width:100%;text-align:center;position:relative;animation:up .3s}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+.ov .st{font-size:42px;color:var(--acc);letter-spacing:4px}
+.ov h3{margin:6px 0;color:var(--navy);font-size:20px}
+.ov p{margin:0 0 14px;color:var(--mut)}
+.ov button{border:0;border-radius:10px;padding:11px 16px;font-weight:700;margin:4px}
+.ov .nx{background:var(--ok);color:#fff}.ov .ag{background:var(--cell)}
+.cf{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall 1.6s linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+</style>
+<div class="ov" id="ov"><div class="box"><div class="st" id="ovS"></div><h3 id="ovT"></h3><p id="ovP"></p><button class="ag" id="ovA">Дахин бодох</button><button class="nx" id="ovN">Дараагийн түвшин</button></div></div>
+
+</div>
+<script>
+/*CORE-BEGIN*/
+// zug: 0 deesh, 1 baruun, 2 doosh, 3 zuun.  loop: "f" = for, "w" = while
+var GROUPS = [
+ {n:"Дараалал", d:"Тушаалыг эрэмбээр нь гүйцэтгэнэ"},
+ {n:"Давталт: for", d:"Ижил тушаалыг n удаа"},
+ {n:"Функц", d:"Давтагдах хэсгийг нэрлэж дуудна"},
+ {n:"Давталт: while", d:"Зорилгод хүртэл давтана"},
+ {n:"Нөхцөл: if", d:"Шалгаад шийдвэр гаргана"},
+ {n:"Рекурс ба сорил", d:"Сурснаа хослуулна"}
+];
+var LEVELS = [
+ {q:0, t:"Анхны алхам", h:"Мэргэнийг од руу хүргэ. «Урагш алх» тушаалыг гурван удаа дараад «Ажиллуул» дар.", tip:"Од хүртэл гурван нүд байна: ↑ ↑ ↑", g:["S..*"], d:1, m:4, f:0, cmds:"F", loop:"", par:3, w:"Алгоритм гэдэг нь тушаалуудын тодорхой, төгсгөлтэй дараалал юм."},
+ {q:0, t:"Эргэлт", h:"Мэргэн зөвхөн харж буй зүг рүүгээ алхана. Улбар шар сум зүгийг заана.", tip:"Хоёр алхаад баруун эргэ, дараа нь дахин хоёр алх.", g:["..*","...","S.."], d:0, m:6, f:0, cmds:"FLR", loop:"", par:5, w:"Тушаалын дараалал солигдвол үр дүн өөр болно."},
+ {q:0, t:"Гурван од", h:"Гурван одыг бүгдийг цуглуул. Чулуу руу алхвал мөргөлдөнө.", tip:"Хоёр алхаад зүүн эргэх хөдөлгөөн гурван удаа давтагдана.", g:["*..",".#.","S.*"], d:1, m:9, f:0, cmds:"FLR", loop:"", par:8, w:"Ижил тушаалыг олон дахин бичих ядаргаатай байна уу? Дараагийн бүлэгт давталт сурна."},
+ {q:1, t:"Урт зам", h:"Зөвхөн 2 нүд байна. Тушаалаа тавиад дээр нь дарж сонгоод «Давт +» товчоор давтах тоог нэмэгдүүл.", tip:"Нэг «урагш» тушаалыг ×7 болго.", g:["S......*"], d:1, m:2, f:0, cmds:"F", loop:"f", par:1, w:"Ижил тушаалыг олон удаа бичихийн оронд давталт ашиглана. Си хэлэнд: for."},
+ {q:1, t:"Булангийн одод", h:"Давталт ба эргэлтийг хослуул.", tip:"×3 урагш, зүүн эргэ гэсэн хос давтагдана.", g:["*..*","....","....","S..*"], d:1, m:5, f:0, cmds:"FLR", loop:"f", par:5, w:"Давталт программыг богино, уншихад хялбар болгоно."},
+ {q:1, t:"Тойруу зам", h:"Чулууг тойрч од руу хүр. Алхам бүрийг тоолж төлөвлө.", tip:"×4 урагш, баруун, ×2 урагш, баруун, ×4 урагш.", g:["S....","####.","*...."], d:1, m:5, f:0, cmds:"FLR", loop:"f", par:5, w:"Алхмаа урьдчилан тоолж төлөвлөх нь гар бодолттой адил."},
+ {q:2, t:"Шат", h:"Шатны нэг гишгүүрийг Функц F-д бичээд үндсэн программаас F-г гурван удаа дууд. Мөрөн дээр дарж идэвхтэй мөрийг сонгоно.", tip:"F: урагш, зүүн, урагш, баруун. Үндсэн: F F F.", g:["...*","..*.",".*..","S..."], d:1, m:3, f:4, cmds:"FLRP", loop:"", par:7, w:"Давтагддаг хэсгийг нэг удаа бичээд нэрээр нь дууддаг. Үүнийг функц гэнэ."},
+ {q:2, t:"Өндөр шат", h:"Үндсэн программд ганц нүд байна. Функц ба давталтыг хослуул.", tip:"Үндсэн программд F-г ×5 болго.", g:[".....*","....*.","...*..","..*...",".*....","S....."], d:1, m:1, f:4, cmds:"FLRP", loop:"f", par:5, w:"Функцийг давталт дотор дуудаж болно: for (…) F();"},
+ {q:2, t:"Дөрвөн зүг", h:"Нэг салаа руу очоод буцаж ирэх хөдөлгөөнийг F-д бич.", tip:"F: ×2 урагш, ×2 баруун эргэ, ×2 урагш, зүүн эргэ. Үндсэн: F ×4.", g:["..*..",".....","*.S.*",".....","..*.."], d:0, m:1, f:4, cmds:"FLRP", loop:"f", par:5, w:"Том бодлогыг ижил жижиг хэсгүүдэд хуваах нь программчлалын гол арга."},
+ {q:3, t:"Төгсгөл хүртэл", h:"Замын уртыг тоолох шаардлагагүй. Тушаалаа сонгоод «Дуустал ∞» товчийг дар: бүх од цуглартал давтана.", tip:"«Урагш» тушаалыг ∞ болго.", g:["S.........*"], d:1, m:1, f:0, cmds:"F", loop:"w", par:1, w:"Хэдэн удаа давтахаа мэдэхгүй үед нөхцөлт давталт ашиглана. Си хэлэнд: while."},
+ {q:3, t:"Төгсгөлгүй шат", h:"Шат хэдэн гишгүүртэйг тоолохгүйгээр өгс.", tip:"F: урагш, зүүн, урагш, баруун. Үндсэн: F-г ∞ болго.", g:[".......*","......*.",".....*..","....*...","...*....","..*.....",".*......","S......."], d:1, m:1, f:4, cmds:"FLRP", loop:"w", par:5, w:"while давталт зорилго биелэх хүртэл үргэлжилнэ: while (!od_duussan()) F();"},
+ {q:4, t:"Хонгил", h:"Хонгил хаана эргэхийг Мэргэн өөрөө шалгана. «Хэрэв урд хаалттай бол зүүн эргэ» тушаалыг «урагш»-тай хамт F-д бич.", tip:"F: ?↶, урагш. Үндсэн: F-г ∞ болго.", g:[".....",".###.","..*#.","####.","S...."], d:1, m:1, f:2, cmds:"FLRIP", loop:"fw", par:3, w:"Нөхцөл шалгаж шийдвэр гаргах нь Си хэлний if оператор."},
+ {q:4, t:"Мушгиа", h:"Энэ удаа зам баруун тийш эргэнэ.", tip:"F: ?↷, урагш. Үндсэн: F-г ∞ болго.", g:["S.....","#####.","...*#.",".####.","*....*"], d:1, m:1, f:2, cmds:"FLRIJP", loop:"fw", par:3, w:"Нэг богино алгоритм олон өөр замд тохирдог боллоо."},
+ {q:4, t:"Могой зам", h:"Зам нэг зүүн, нэг баруун эргэнэ. Хоёр нөхцөлийг дараалуулж үз: эхлээд зүүн тийш шалга, болохгүй бол эргэж баруун тийш хар.", tip:"F: ?↶, ?↷ ×2, урагш. Зүүн нь хаалттай бол хоёр удаа баруун эргэвэл баруун тийш харна.", g:["S....","####.",".....",".####","....*"], d:1, m:1, f:3, cmds:"FLRIJP", loop:"fw", par:4, w:"Нөхцөлүүдийг дараалуулснаар олон тохиолдлыг зохицуулна: if … if …"},
+ {q:5, t:"Өөрийгөө дуудах", h:"Давталт байхгүй. F дотроос F-г өөрийг нь дуудаж үз.", tip:"F: урагш, F. Үндсэн: F.", g:["S......*"], d:1, m:1, f:2, cmds:"FP", loop:"", par:3, w:"Функц өөрийгөө дуудахыг рекурс гэнэ. Зогсох нөхцөл заавал хэрэгтэй: энд од цуглармагц зогсоно."},
+ {q:5, t:"Их сорил", h:"Сурсан бүхнээ ашиглаад дөрвөн одыг цуглуул.", tip:"«Могой зам»-ын алгоритм энд бас ажиллана.", g:["S.....*","######.","*......",".######","......*","######.","*......"], d:1, m:2, f:4, cmds:"FLRIJP", loop:"fw", par:4, w:"Баяр хүргэе! Чи дараалал, давталт, функц, нөхцөл, рекурс бүгдийг ашиглаж чадлаа."}
+];
+var DR = [-1,0,1,0], DC = [0,1,0,-1];
+function parseLevel(L){
+  var st = {rows:L.g.length, cols:L.g[0].length, rock:{}, star:{}, n:0, all:0, r:0, c:0, d:L.d};
+  for (var r=0;r<st.rows;r++) for (var c=0;c<st.cols;c++){
+    var ch = L.g[r][c];
+    if (ch==="#") st.rock[r+","+c]=1;
+    if (ch==="*"){ st.star[r+","+c]=1; st.n++; }
+    if (ch==="S"){ st.r=r; st.c=c; }
+  }
+  st.all = st.n;
+  return st;
+}
+function blocked(st){
+  var r=st.r+DR[st.d], c=st.c+DC[st.d];
+  return r<0||c<0||r>=st.rows||c>=st.cols||!!st.rock[r+","+c];
+}
+// it.n: 1.. = for-iin too, 0 = while (od duustal). Alham bur {ref, act} butsaana
+function* execItem(prog, name, i, depth){
+  var it = prog[name][i];
+  if (it.c==="P"){
+    if (depth>60){ yield {ref:[name,i], act:"deep"}; return; }
+    var any = false;
+    for (var s of execList(prog, "f", depth+1)){ any = true; yield s; }
+    if (!any) yield {ref:[name,i], act:"nop"};
+  } else yield {ref:[name,i], act:it.c};
+}
+function* execList(prog, name, depth){
+  var list = prog[name];
+  for (var i=0;i<list.length;i++){
+    var it = list[i];
+    if (it.n===0){ while (true) yield* execItem(prog, name, i, depth); }
+    else for (var k=0;k<it.n;k++) yield* execItem(prog, name, i, depth);
+  }
+}
+function applyStep(st, act){
+  if (act==="L"){ st.d=(st.d+3)%4; return "turn"; }
+  if (act==="R"){ st.d=(st.d+1)%4; return "turn"; }
+  if (act==="I"){ if (blocked(st)){ st.d=(st.d+3)%4; return "turn"; } return "skip"; }
+  if (act==="J"){ if (blocked(st)){ st.d=(st.d+1)%4; return "turn"; } return "skip"; }
+  if (act==="F"){
+    if (blocked(st)) return "bump";
+    st.r+=DR[st.d]; st.c+=DC[st.d];
+    var key=st.r+","+st.c;
+    if (st.star[key]){ delete st.star[key]; st.n--; return st.n===0?"win":"star"; }
+    return "move";
+  }
+  if (act==="nop") return "skip";
+  return "deep";
+}
+var MAXSTEP = 600;
+function simulate(L, prog){
+  var st=parseLevel(L), steps=0;
+  for (var s of execList(prog,"m",0)){
+    if (++steps>MAXSTEP) return "loop";
+    var r=applyStep(st, s.act);
+    if (r==="win"||r==="bump") return r;
+    if (r==="deep") return "loop";
+  }
+  return "end";
+}
+var CC = {F:"urag();", L:"zuun();", R:"baruun();", P:"F();", I:"if (khaalttai()) zuun();", J:"if (khaalttai()) baruun();"};
+function usesFor(list){ return list.some(function(it){ return it.n>1; }); }
+function selfCall(prog){ return prog.f.some(function(it){ return it.c==="P"; }); }
+function cLine(it){ return (it.n===0? "while (!od_duussan()) " : it.n>1? "for (i = 0; i < "+it.n+"; i++) " : "")+CC[it.c]; }
+// Si kodiin muruud: [ref, text]
+function genC(L, prog, no){
+  var o = [];
+  if (no) o.push(["i0","#define TUVSHIN "+no]);
+  o.push(["i1",'#include "zam.h"']); o.push(["i2",""]);
+  if (L.f){
+    o.push(["a","void F(void)"]); o.push(["b","{"]);
+    if (usesFor(prog.f)) o.push(["b2","    int i;"]);
+    if (selfCall(prog)) o.push(["b3","    if (od_duussan()) return;"]);
+    prog.f.forEach(function(it,i){ o.push(["f"+i,"    "+cLine(it)]); });
+    o.push(["d","}"]); o.push(["e",""]);
+  }
+  o.push(["g","int main(void)"]); o.push(["h","{"]);
+  if (usesFor(prog.m)) o.push(["h2","    int i;"]);
+  prog.m.forEach(function(it,i){ o.push(["m"+i,"    "+cLine(it)]); });
+  o.push(["r","    return 0;"]); o.push(["q","}"]);
+  return o;
+}
+/*CORE-END*/
+
+var $ = function(id){ return document.getElementById(id); };
+var cur = 0, prog = {m:[], f:[]}, act = "m", sel = null, tab = "P", best = [], fast = 0;
+var run = null, token = 0, view = null;
+var ICON = {F:"↑", L:"↶", R:"↷", P:"F", I:"?↶", J:"?↷"};
+var NAME = {F:"урагш алх", L:"зүүн эргэ", R:"баруун эргэ", P:"F-г дууд", I:"хаалттай бол зүүн", J:"хаалттай бол баруун"};
+var PSE = {F:"урагш алх", L:"зүүн эргэ", R:"баруун эргэ", P:"F функцийг гүйцэтгэ", I:"хэрэв урд хаалттай бол зүүн эргэ", J:"хэрэв урд хаалттай бол баруун эргэ"};
+var ZUG = ["дээш","баруун","доош","зүүн"];
+try { best = JSON.parse(localStorage.getItem("algo-zam-v1")) || []; } catch(e){ best = []; }
+function save(){ try { localStorage.setItem("algo-zam-v1", JSON.stringify(best)); } catch(e){} }
+function stars(n){ return "★★★".slice(0,n) + "☆☆☆".slice(0,3-n); }
+function total(){ var t=0; for (var i=0;i<LEVELS.length;i++) t += best[i]||0; return t; }
+function firstOpen(){ for (var i=0;i<LEVELS.length;i++) if(!best[i]) return i; return LEVELS.length-1; }
+
+/* ---------- nuur ---------- */
+function drawHome(){
+  var h = "", done = 0;
+  GROUPS.forEach(function(G, q){
+    h += '<div class="card grp"><div class="gh"><h2>'+G.n+'</h2><span>'+G.d+'</span></div><div class="lvs">';
+    LEVELS.forEach(function(L, i){
+      if (L.q!==q) return; var b = best[i]||0;
+      h += '<button data-i="'+i+'" class="'+(b?"done":"")+'"><b>'+(i+1)+'</b><span>'+L.t+'</span><i>'+stars(b)+'</i></button>';
+    });
+    h += '</div></div>';
+  });
+  $("groups").innerHTML = h;
+  for (var i=0;i<LEVELS.length;i++) if (best[i]) done++;
+  $("pgN").textContent = done+" / "+LEVELS.length+" түвшин · ★ "+total()+" / "+LEVELS.length*3;
+  $("pgB").style.width = Math.round(100*done/LEVELS.length)+"%";
+  $("pgT").textContent = done===LEVELS.length? "Бүх түвшнийг давлаа!" : "Ахиц";
+  $("bPlay").textContent = done? "▶ Үргэлжлүүлэх" : "▶ Тоглох";
+  $("tot").textContent = "★ "+total();
+}
+function show(v){
+  stopRun();
+  $("vHome").className = "view"+(v==="home"?" on":""); $("vPlay").className = "view"+(v==="play"?" on":"");
+  $("bHome").style.visibility = v==="play"? "visible":"hidden";
+  if (v==="home") drawHome();
+  window.scrollTo(0,0);
+}
+$("groups").onclick = function(e){ var b=e.target.closest("button"); if(b){ load(+b.dataset.i); show("play"); } };
+$("bPlay").onclick = function(){ load(firstOpen()); show("play"); };
+$("bHome").onclick = $("bLogo").onclick = function(){ show("home"); };
+if (!/github\.io$/.test(location.hostname) && location.protocol!=="file:") $("zamL").style.display = "none";
+
+/* ---------- talbar ---------- */
+function drawBoard(){
+  var L = LEVELS[cur]; view = parseLevel(L);
+  var w = Math.min(document.querySelector(".wrap").clientWidth-50, 480);
+  var s = Math.max(24, Math.min(62, Math.floor((w-3*(view.cols-1))/view.cols)));
+  var b = $("board"); b.style.setProperty("--s", s+"px");
+  b.style.gridTemplateColumns = "repeat("+view.cols+","+s+"px)"; b.style.gridAutoRows = s+"px";
+  var h = "";
+  for (var r=0;r<view.rows;r++) for (var c=0;c<view.cols;c++){
+    var k=r+","+c;
+    h += '<div class="cell'+(view.rock[k]?" rock":"")+'" id="c'+r+"_"+c+'">'+(view.star[k]?'<span class="st">★</span>':"")+'</div>';
+  }
+  h += '<div class="hero" id="hero"><svg viewBox="0 0 40 40"><g id="heroS"><path d="M20 0 L26.5 8 H13.5 Z" fill="#f2a541" stroke="#fff" stroke-width="1"/></g><rect x="8" y="8" width="24" height="24" rx="9" fill="#f6c58f" stroke="#fff" stroke-width="1.5"/><path d="M8 17 Q10 6 20 7 Q30 6 32 17 Q26 12 20 13.5 Q14 12 8 17Z" fill="#16325c"/><circle cx="15.5" cy="20" r="2" fill="#16233a"/><circle cx="24.5" cy="20" r="2" fill="#16233a"/><path d="M15.5 25.5 Q20 29 24.5 25.5" stroke="#16233a" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></div>';
+  b.innerHTML = h; view.s = s; view.rot = view.d*90; view.steps = 0; placeHero(); seen(); drawStat();
+}
+function placeHero(){
+  $("hero").style.transform = "translate("+view.c*(view.s+3)+"px,"+view.r*(view.s+3)+"px)";
+  $("heroS").style.transform = "rotate("+view.rot+"deg)";
+}
+function seen(){ var c=$("c"+view.r+"_"+view.c); if(c) c.classList.add("seen"); }
+function drawStat(){
+  $("stat").innerHTML = '<span>Алхам <b>'+view.steps+'</b></span><span>Байрлал <b>('+(view.r+1)+', '+(view.c+1)+')</b></span><span>Зүг <b>'+ZUG[view.d]+'</b></span><span>Од <b>'+(view.all-view.n)+' / '+view.all+'</b></span>';
+}
+function setMsg(t, cls){ var m=$("msg"); m.textContent=t||""; m.className="msg "+(cls||""); }
+
+/* ---------- programm ---------- */
+function count(){ return prog.m.length + prog.f.length; }
+function badge(it){ return it.n===0? '<span class="n">∞</span>' : it.n>1? '<span class="n">×'+it.n+'</span>' : ''; }
+function drawProg(){
+  var L = LEVELS[cur];
+  ["m","f"].forEach(function(nm){
+    var cap = nm==="m"?L.m:L.f, list = prog[nm], h="";
+    for (var i=0;i<cap;i++){
+      if (i<list.length){
+        var it=list[i], isSel = sel&&sel[0]===nm&&sel[1]===i;
+        h += '<button class="cmd c-'+it.c+(isSel?" sel":"")+'" data-i="'+i+'" id="s'+nm+i+'" aria-label="'+NAME[it.c]+'">'+ICON[it.c]+badge(it)+'</button>';
+      } else h += '<div class="empty"></div>';
+    }
+    $(nm==="m"?"slM":"slF").innerHTML = h;
+    $(nm==="m"?"cntM":"cntF").textContent = list.length+" / "+cap;
+  });
+  $("rowF").style.display = L.f? "" : "none";
+  $("rowM").className = "row"+(act==="m"?" act":""); $("rowF").className = "row"+(act==="f"?" act":"");
+  var e = "";
+  if (sel){
+    var it = prog[sel[0]][sel[1]];
+    if (L.loop.indexOf("f")>=0) e += '<button data-e="-">Давт −</button><b>'+(it.n===0?"∞":"×"+it.n)+'</b><button data-e="+">Давт +</button>';
+    if (L.loop.indexOf("w")>=0) e += '<button data-e="w" class="'+(it.n===0?"on":"")+'">Дуустал ∞</button>';
+    e += '<button data-e="l" aria-label="Зүүн тийш зөөх">◀</button><button data-e="r" aria-label="Баруун тийш зөөх">▶</button><button data-e="x">Устга</button>';
+  } else e = '<span>Тавьсан тушаал дээрээ дарвал '+(L.loop?"давтах, ":"")+'зөөх, устгах товч гарна.</span>';
+  $("edit").innerHTML = e;
+  drawCode();
+}
+function drawPal(){
+  var L = LEVELS[cur], h="";
+  L.cmds.split("").forEach(function(c){ h += '<button data-c="'+c+'"><span class="cmd c-'+c+'">'+ICON[c]+'</span>'+NAME[c]+'</button>'; });
+  $("pal").innerHTML = h;
+}
+function esc(t){ return t.replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function line(ref, txt){ return '<span class="l" id="k'+ref+'">'+esc(txt)+'</span>'; }
+function pLine(it){ return (it.n===0? "од дуустал давт: " : it.n>1? it.n+" удаа давт: " : "")+PSE[it.c]; }
+function drawCode(){
+  var L = LEVELS[cur], h="";
+  if (tab==="P"){
+    prog.m.forEach(function(it,i){ h += line("m"+i, (i+1)+") "+pLine(it)); });
+    if (!prog.m.length) h += line("x","(үндсэн программ хоосон)");
+    if (L.f){
+      h += line("y","") + line("z","F функц:");
+      if (selfCall(prog)) h += line("z2","   хэрэв од дууссан бол зогс");
+      prog.f.forEach(function(it,i){ h += line("f"+i, "   "+(i+1)+") "+pLine(it)); });
+    }
+  } else genC(L, prog, cur+1).forEach(function(x){ h += line(x[0], x[1]); });
+  $("code").innerHTML = h;
+}
+$("tP").onclick = function(){ tab="P"; $("tP").className="on"; $("tC").className=""; drawCode(); };
+$("tC").onclick = function(){ tab="C"; $("tC").className="on"; $("tP").className=""; drawCode(); };
+function pick(e, nm){
+  if (run) return;
+  act = nm; var b = e.target.closest(".cmd");
+  sel = b ? ((sel&&sel[0]===nm&&sel[1]===+b.dataset.i)? null : [nm, +b.dataset.i]) : null;
+  drawProg();
+}
+$("rowM").onclick = function(e){ pick(e,"m"); };
+$("rowF").onclick = function(e){ pick(e,"f"); };
+$("pal").onclick = function(e){
+  var b = e.target.closest("button"); if(!b||run) return;
+  var L = LEVELS[cur], cap = act==="m"?L.m:L.f;
+  if (prog[act].length>=cap){ setMsg(act==="m"&&L.f? "Үндсэн программ дүүрсэн. Функц F мөрөн дээр дарж идэвхжүүл." : "Энэ мөр дүүрсэн байна.", "bad"); return; }
+  prog[act].push({c:b.dataset.c, n:1}); sel=null; setMsg(""); drawProg();
+};
+$("edit").onclick = function(e){
+  var b = e.target.closest("button"); if(!b||!sel||run) return;
+  var list = prog[sel[0]], i = sel[1], it = list[i], k = b.dataset.e;
+  if (k==="+") it.n = Math.min(20, (it.n||1)+1);
+  if (k==="-") it.n = Math.max(1, (it.n||2)-1);
+  if (k==="w") it.n = it.n===0? 1 : 0;
+  if (k==="x"){ list.splice(i,1); sel=null; }
+  if (k==="l"&&i>0){ list.splice(i-1,0,list.splice(i,1)[0]); sel=[sel[0],i-1]; }
+  if (k==="r"&&i<list.length-1){ list.splice(i+1,0,list.splice(i,1)[0]); sel=[sel[0],i+1]; }
+  drawProg();
+};
+
+/* ---------- guitsetgel ---------- */
+function mark(ref){
+  document.querySelectorAll(".cmd.run,.l.run").forEach(function(x){ x.classList.remove("run"); });
+  if (!ref) return;
+  var a=$("s"+ref[0]+ref[1]), b=$("k"+ref[0]+ref[1]);
+  if (a) a.classList.add("run"); if (b) b.classList.add("run");
+}
+function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+function stopRun(){ token++; run = null; $("bRun").disabled = false; $("bStep").disabled = false; }
+function resetBoard(){ stopRun(); drawBoard(); setMsg(""); mark(null); }
+function begin(){
+  if (!prog.m.length){ setMsg("Эхлээд үндсэн программд тушаал нэм.", "bad"); return false; }
+  sel=null; drawProg(); drawBoard(); setMsg("");
+  run = {gen:execList(prog,"m",0), end:null};
+  return true;
+}
+// neg alham; duussan bol ur dung butsaana
+function stepOnce(){
+  var nx = run.gen.next();
+  if (nx.done) return {res:"end", wait:0};
+  if (++view.steps>MAXSTEP) return {res:"loop", wait:0};
+  var s = nx.value; mark(s.ref);
+  var r = applyStep(view, s.act);
+  if (r==="turn") view.rot += (s.act==="L"||s.act==="I")? -90 : 90;
+  placeHero(); seen(); drawStat();
+  if (r==="star"||r==="win"){ var cell=$("c"+view.r+"_"+view.c); if(cell) cell.classList.add("got"); }
+  if (r==="bump"){ var hb=$("hero"); hb.classList.remove("bump"); void hb.offsetWidth; hb.classList.add("bump"); }
+  var wait = r==="skip"? 110 : 320;
+  if (r==="win"||r==="bump") return {res:r, wait:wait};
+  if (r==="deep") return {res:"loop", wait:0};
+  return {res:null, wait:wait};
+}
+function finish(res){
+  run = null; $("bRun").disabled = false; $("bStep").disabled = false;
+  if (res==="win") win();
+  else if (res==="bump") setMsg("Мөргөлдлөө! Алхмаа дахин тоол.", "bad");
+  else if (res==="loop") setMsg("Программ зогссонгүй: төгсгөлгүй давталт.", "bad");
+  else setMsg("Од үлдлээ. Программаа засаад дахин ажиллуул.", "bad");
+}
+$("bRun").onclick = async function(){
+  if (!run && !begin()) return;
+  var my = ++token; $("bRun").disabled = true; $("bStep").disabled = true;
+  while (run && token===my){
+    var o = stepOnce();
+    await sleep(fast? o.wait/2.5 : o.wait);
+    if (token!==my) return;
+    if (o.res){ finish(o.res); return; }
+  }
+};
+$("bStep").onclick = async function(){
+  if (!run && !begin()) return;
+  var my = ++token, o = stepOnce();
+  if (o.res){ $("bStep").disabled = true; await sleep(o.wait); if (token===my) finish(o.res); }
+};
+$("bReset").onclick = resetBoard;
+$("bClear").onclick = function(){ prog={m:[],f:[]}; sel=null; act="m"; resetBoard(); drawProg(); };
+$("bSpeed").onclick = function(){ fast = 1-fast; $("bSpeed").textContent = fast? "Хурд 2×" : "Хурд 1×"; };
+$("bTip").onclick = function(){ var t=$("tip"); t.style.display = t.style.display==="block"? "none":"block"; };
+$("bPrev").onclick = function(){ if (cur>0) load(cur-1); };
+$("bNext").onclick = function(){ if (cur<LEVELS.length-1) load(cur+1); };
+
+function confetti(){
+  var ov = $("ov"), col = ["#f2a541","#2e8b57","#24508f","#c0392b","#7a4fb5"];
+  ov.querySelectorAll(".cf").forEach(function(x){ x.remove(); });
+  for (var i=0;i<26;i++){
+    var d = document.createElement("i"); d.className = "cf";
+    d.style.left = (Math.random()*100)+"%"; d.style.background = col[i%5];
+    d.style.animationDelay = (Math.random()*.5)+"s"; d.style.animationDuration = (1.2+Math.random())+"s";
+    ov.appendChild(d);
+  }
+}
+function win(){
+  var L = LEVELS[cur], n = count(), st = n<=L.par?3:(n<=L.par+2?2:1);
+  if (st>(best[cur]||0)){ best[cur]=st; save(); }
+  $("tot").textContent = "★ "+total(); setMsg("Амжилттай!", "ok");
+  var last = cur===LEVELS.length-1;
+  $("ovS").textContent = stars(st);
+  $("ovT").textContent = st===3? "Маш сайн, Мэргээн!" : "Давлаа!";
+  $("ovP").textContent = L.w + (st<3? " "+L.par+" тушаалд багтаавал 3 од авна." : "");
+  $("ovN").textContent = last? "Түвшнүүд рүү" : "Дараагийн түвшин";
+  $("ov").className = "ov show"; confetti();
+}
+$("ovA").onclick = function(){ $("ov").className="ov"; resetBoard(); };
+$("ovN").onclick = function(){ $("ov").className="ov"; if (cur<LEVELS.length-1) load(cur+1); else show("home"); };
+function load(i){
+  stopRun(); cur=i; prog={m:[],f:[]}; act="m"; sel=null;
+  var L = LEVELS[cur];
+  $("gk").textContent = "Түвшин "+(i+1)+" · "+GROUPS[L.q].n; $("gt").textContent = L.t; $("gh").textContent = L.h;
+  $("tip").textContent = L.tip; $("tip").style.display = "none";
+  $("bPrev").disabled = i===0; $("bNext").disabled = i===LEVELS.length-1;
+  drawPal(); drawBoard(); drawProg(); setMsg(""); mark(null);
+  $("tot").textContent = "★ "+total();
+}
+load(firstOpen()); show("home");
+</script>
+</body>
+</html>
