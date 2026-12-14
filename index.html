@@ -110,7 +110,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy)}
 .tip{margin-top:8px;font-size:13px;background:var(--cell);border-radius:8px;padding:7px 9px;display:none}
 .tipb{border:0;background:none;color:var(--navy2);font-weight:700;padding:4px 0 0;font-size:13px}
 </style>
-<div class="card"><div class="goal"><div class="tx"><div class="k" id="gk"></div><h2 id="gt"></h2><p id="gh"></p><button class="tipb" id="bTip">Санамж харах</button><div class="tip" id="tip"></div></div>
+<div class="card"><div class="goal"><div class="tx"><div class="k" id="gk"></div><h2 id="gt"></h2><p id="gh"></p><button class="tipb" id="bTip">Санамж харах</button> <button class="tipb" id="bAns" style="display:none">Багшийн хариу</button> <button class="tipb" id="bFill" style="display:none">Хариуг бөглө</button><div class="tip" id="tip"></div><div class="tip" id="ans"></div></div>
   <div class="nav"><button id="bPrev" aria-label="Өмнөх түвшин">‹</button><button id="bNext" aria-label="Дараагийн түвшин">›</button></div></div></div>
 
 <style>
@@ -224,7 +224,7 @@ var GROUPS = [
 var LEVELS = [
  {q:0, t:"Анхны алхам", h:"Мэргэнийг од руу хүргэ. «Урагш алх» тушаалыг гурван удаа дараад «Ажиллуул» дар.", tip:"Од хүртэл гурван нүд байна: ↑ ↑ ↑", g:["S..*"], d:1, m:4, f:0, cmds:"F", loop:"", par:3, w:"Алгоритм гэдэг нь тушаалуудын тодорхой, төгсгөлтэй дараалал юм."},
  {q:0, t:"Эргэлт", h:"Мэргэн зөвхөн харж буй зүг рүүгээ алхана. Улбар шар сум зүгийг заана.", tip:"Хоёр алхаад баруун эргэ, дараа нь дахин хоёр алх.", g:["..*","...","S.."], d:0, m:6, f:0, cmds:"FLR", loop:"", par:5, w:"Тушаалын дараалал солигдвол үр дүн өөр болно."},
- {q:0, t:"Гурван од", h:"Гурван одыг бүгдийг цуглуул. Чулуу руу алхвал мөргөлдөнө.", tip:"Хоёр алхаад зүүн эргэх хөдөлгөөн гурван удаа давтагдана.", g:["*..",".#.","S.*"], d:1, m:9, f:0, cmds:"FLR", loop:"", par:8, w:"Ижил тушаалыг олон дахин бичих ядаргаатай байна уу? Дараагийн бүлэгт давталт сурна."},
+ {q:0, t:"Гурван од", h:"Гурван одыг бүгдийг цуглуул. Чулуу руу алхвал мөргөлдөнө.", tip:"Хоёр алх, зүүн эргэ. Үүнийг хоёр удаа хийгээд сүүлд дахин хоёр алх.", g:["*..",".#.","S.*"], d:1, m:9, f:0, cmds:"FLR", loop:"", par:8, w:"Ижил тушаалыг олон дахин бичих ядаргаатай байна уу? Дараагийн бүлэгт давталт сурна."},
  {q:1, t:"Урт зам", h:"Зөвхөн 2 нүд байна. Тушаалаа тавиад дээр нь дарж сонгоод «Давт +» товчоор давтах тоог нэмэгдүүл.", tip:"Нэг «урагш» тушаалыг ×7 болго.", g:["S......*"], d:1, m:2, f:0, cmds:"F", loop:"f", par:1, w:"Ижил тушаалыг олон удаа бичихийн оронд давталт ашиглана. Си хэлэнд: for."},
  {q:1, t:"Булангийн одод", h:"Давталт ба эргэлтийг хослуул.", tip:"×3 урагш, зүүн эргэ гэсэн хос давтагдана.", g:["*..*","....","....","S..*"], d:1, m:5, f:0, cmds:"FLR", loop:"f", par:5, w:"Давталт программыг богино, уншихад хялбар болгоно."},
  {q:1, t:"Тойруу зам", h:"Чулууг тойрч од руу хүр. Алхам бүрийг тоолж төлөвлө.", tip:"×4 урагш, баруун, ×2 урагш, баруун, ×4 урагш.", g:["S....","####.","*...."], d:1, m:5, f:0, cmds:"FLR", loop:"f", par:5, w:"Алхмаа урьдчилан тоолж төлөвлөх нь гар бодолттой адил."},
@@ -452,7 +452,8 @@ function pick(e, nm){
 $("rowM").onclick = function(e){ pick(e,"m"); };
 $("rowF").onclick = function(e){ pick(e,"f"); };
 $("pal").onclick = function(e){
-  var b = e.target.closest("button"); if(!b||run) return;
+  var b = e.target.closest("button"); if(!b) return;
+  if (run){ setMsg("Ажиллаж байна. Эхлээд «Дахин эхлэх» дарж зогсоо.", "bad"); return; }
   var L = LEVELS[cur], cap = act==="m"?L.m:L.f;
   if (prog[act].length>=cap){ setMsg(act==="m"&&L.f? "Үндсэн программ дүүрсэн. Функц F мөрөн дээр дарж идэвхжүүл." : "Энэ мөр дүүрсэн байна.", "bad"); return; }
   prog[act].push({c:b.dataset.c, n:1}); sel=null; setMsg(""); drawProg();
@@ -527,6 +528,26 @@ $("bReset").onclick = resetBoard;
 $("bClear").onclick = function(){ prog={m:[],f:[]}; sel=null; act="m"; resetBoard(); drawProg(); };
 $("bSpeed").onclick = function(){ fast = 1-fast; $("bSpeed").textContent = fast? "Хурд 2×" : "Хурд 1×"; };
 $("bTip").onclick = function(){ var t=$("tip"); t.style.display = t.style.display==="block"? "none":"block"; };
+/* Bagshiin hariu: ZAM_ANS ni zovkhon bagshiin huvilbart (nuuts fail) nemegdene */
+function ansText(a, L){
+  function ln(l){ return l.map(function(it){ return (it.n===0?"∞ ":it.n>1?"×"+it.n+" ":"")+NAME[it.c]; }).join(", "); }
+  var t = "Үндсэн: "+ln(a.m); if (a.f.length) t += "\nF функц: "+ln(a.f);
+  return t+"\n"+(a.m.length+a.f.length)+" тушаал (3 од: ≤ "+L.par+").";
+}
+if (window.ZAM_ANS){
+  $("bAns").style.display = ""; $("bFill").style.display = "";
+  $("bFill").onclick = function(){
+    var a=window.ZAM_ANS[cur]; if(!a||run) return;
+    prog = {m:a.m.map(function(x){return {c:x.c,n:x.n};}), f:a.f.map(function(x){return {c:x.c,n:x.n};})};
+    sel=null; act="m"; resetBoard(); drawProg(); setMsg("Хариуг бөглөлөө. «Ажиллуул» дар.");
+  };
+  $("bAns").onclick = function(){
+    var t=$("ans"), a=window.ZAM_ANS[cur]; if(!a) return;
+    if (t.style.display==="block"){ t.style.display="none"; return; }
+    t.style.whiteSpace="pre-line"; t.textContent = ansText(a, LEVELS[cur])+"\n(Дахин дарвал нуугдана.)";
+    t.style.display="block";
+  };
+}
 $("bPrev").onclick = function(){ if (cur>0) load(cur-1); };
 $("bNext").onclick = function(){ if (cur<LEVELS.length-1) load(cur+1); };
 
@@ -557,7 +578,7 @@ function load(i){
   stopRun(); cur=i; prog={m:[],f:[]}; act="m"; sel=null;
   var L = LEVELS[cur];
   $("gk").textContent = "Түвшин "+(i+1)+" · "+GROUPS[L.q].n; $("gt").textContent = L.t; $("gh").textContent = L.h;
-  $("tip").textContent = L.tip; $("tip").style.display = "none";
+  $("tip").textContent = L.tip; $("tip").style.display = "none"; $("ans").style.display = "none";
   $("bPrev").disabled = i===0; $("bNext").disabled = i===LEVELS.length-1;
   drawPal(); drawBoard(); drawProg(); setMsg(""); mark(null);
   $("tot").textContent = "★ "+total();
